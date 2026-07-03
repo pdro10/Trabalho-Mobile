@@ -6,12 +6,14 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.os.Bundle
 import android.widget.Button
-import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.recyclerview.widget.DefaultItemAnimator
+import androidx.recyclerview.widget.GridLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 
 class MainActivity : AppCompatActivity() {
 
@@ -28,33 +30,30 @@ class MainActivity : AppCompatActivity() {
             insets
         }
 
-        val btncCriar = findViewById<Button>(R.id.btnCriar)
-        btncCriar.setOnClickListener {
+        val btnCriar = findViewById<Button>(R.id.btnCriar)
+        btnCriar.setOnClickListener {
             val intent = Intent(this, CriarPessoa::class.java)
             startActivity(intent)
         }
-
 
         aviaoReceiver = object : BroadcastReceiver() {
             override fun onReceive(context: Context?, intent: Intent?) {
                 Toast.makeText(context, "Aviso: O status do Modo Avião foi alterado!", Toast.LENGTH_LONG).show()
             }
         }
-        val filtro = IntentFilter(Intent.ACTION_AIRPLANE_MODE_CHANGED)
-        registerReceiver(aviaoReceiver, filtro)
+        registerReceiver(aviaoReceiver, IntentFilter(Intent.ACTION_AIRPLANE_MODE_CHANGED))
     }
 
     override fun onResume() {
         super.onResume()
-        val txtStatus = findViewById<TextView>(R.id.txtStatus)
-        val prefs = getSharedPreferences("DadosApp", Context.MODE_PRIVATE)
-        val listaNomes = prefs.getStringSet("LISTA_PESSOAS", null)
 
-        if (listaNomes != null && listaNomes.isNotEmpty()) {
-            txtStatus.text = "Pessoas Cadastradas:\n"  + listaNomes.joinToString(separator = "\n")
-        } else {
-            txtStatus.text = "Nenhuma Pessoa Cadastrada"
-        }
+        val recyclerView = findViewById<RecyclerView>(R.id.recyclerView)
+        val prefs = getSharedPreferences("DadosApp", Context.MODE_PRIVATE)
+        val listaNomes = prefs.getStringSet("LISTA_PESSOAS", mutableSetOf())?.toList() ?: emptyList()
+
+        recyclerView.itemAnimator = DefaultItemAnimator()
+        recyclerView.layoutManager = GridLayoutManager(this, 2)
+        recyclerView.adapter = PessoaAdapter(listaNomes)
     }
 
     override fun onDestroy() {

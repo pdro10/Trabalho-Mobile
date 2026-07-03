@@ -32,11 +32,10 @@ class CriarPessoa : AppCompatActivity() {
 
             if (nome.isNotEmpty() && data.isNotEmpty()) {
                 val prefs = getSharedPreferences("DadosApp", Context.MODE_PRIVATE)
-
                 val listaNomes = prefs.getStringSet("LISTA_PESSOAS", mutableSetOf())?.toMutableSet()
 
-                listaNomes?.add(nome)
-                listaNomes?.add(data)
+                val itemFormatado = "$nome | $data"
+                listaNomes?.add(itemFormatado)
 
                 prefs.edit().putStringSet("LISTA_PESSOAS", listaNomes).apply()
 
@@ -46,7 +45,8 @@ class CriarPessoa : AppCompatActivity() {
                 startActivity(intent)
                 finish()
             } else {
-                inputNome.error = "Digite um nome válido"
+                if (nome.isEmpty()) inputNome.error = "Digite um nome válido"
+                if (data.isEmpty()) inputData.error = "Digite uma data válida"
             }
         }
     }
